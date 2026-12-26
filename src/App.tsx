@@ -12,12 +12,34 @@
 //   - ครอบแอปด้วย QueryClientProvider ใน main.tsx ก่อน
 //   - ลบ useEffect และ state 3 ตัว ใช้ useQuery({ queryKey: ["items"], queryFn: getItems })
 //
-// CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 
+import { EquipmentList } from "./components/EquipmentList";
+import { getItems } from "./api";
+import { listAvailable } from "./domain/borrowRules";
+import { useQuery } from "@tanstack/react-query";
+import { AddForm } from "./components/AddForm";
+
+// CP3 ใส่ <AddForm /> เหนือบรรทัดสรุป แล้วเขียน mutation ใน AddForm.tsx และ EquipmentRow.tsx
 export default function App() {
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ["items"],
+    queryFn: getItems,
+  });
+
+  if (isPending) return <p>กำลังโหลด...</p>;
+  if (isError) return <p role="alert">{error.message}</p>;
+
+  const availableCount = listAvailable(data).length;
+
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <AddForm />
+      <p>
+        มีอุปกรณ์ {data.length} รายการ · ว่าง {availableCount}
+      </p>
+       <EquipmentList items={data} />
     </main>
   );
 }
+
